@@ -1,0 +1,49 @@
+import math
+
+def run_hospital_pro_forma():
+    print("="*65)
+    print("   HOSPITAL SERVICE LINE FEASIBILITY TOOL - v2026.1 (Standard)")
+    print("="*65)
+    
+    # 1. INPUTS (Florida-Based Orthopedic Assumptions)
+    annual_volume = 1200
+    growth_rate = 0.04
+    variable_cost_per_case = 6500
+    fixed_annual_costs = 1200000
+    
+    # Payer Mix & Rates (Weighted Average Calculation)
+    # Medicare (45% @ $12.5k), Medicaid (10% @ $8.2k), Private (40% @ $21k), Self (5% @ $2.5k)
+    avg_reimbursement = (0.45 * 12500) + (0.10 * 8200) + (0.40 * 21000) + (0.05 * 2500)
+
+    # 2. PROJECTION HEADER
+    header = f"{'Year':<8} | {'Volume':<10} | {'Revenue':<15} | {'EBITDA':<15} | {'Margin':<8}"
+    print(header)
+    print("-" * len(header))
+
+    # 3. 5-YEAR CALCULATION LOOP
+    current_vol = annual_volume
+    for year in range(2026, 2031):
+        revenue = current_vol * avg_reimbursement
+        total_var_cost = current_vol * variable_cost_per_case
+        ebitda = revenue - total_var_cost - fixed_annual_costs
+        margin = (ebitda / revenue) * 100
+        
+        # Formatting for the table
+        print(f"{year:<8} | {int(current_vol):<10} | ${revenue:,.0f} | ${ebitda:,.0f} | {margin:.1f}%")
+        
+        current_vol *= (1 + growth_rate)
+
+    # 4. SENSITIVITY ANALYSIS (The "What-If" Feature)
+    print("\n" + "="*65)
+    print("SENSITIVITY ANALYSIS: REIMBURSEMENT RISK")
+    print("Scenario: What if private insurance shifts to Medicare?")
+    
+    # New mix: Medicare increases to 55%, Private drops to 30%
+    new_avg = (0.55 * 12500) + (0.10 * 8200) + (0.30 * 21000) + (0.05 * 2500)
+    revenue_drop = ((new_avg - avg_reimbursement) / avg_reimbursement) * 100
+    
+    print(f"Resulting change in Net Revenue per case: {revenue_drop:.2f}%")
+    print("="*65)
+
+if __name__ == "__main__":
+    run_hospital_pro_forma()
